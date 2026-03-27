@@ -1,0 +1,129 @@
+{% schema %}
+{
+  "name": "Two Column Slider Section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "section_title",
+      "label": "Título de la Sección",
+      "default": "Mi Sección Personalizada"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Slide",
+      "settings": [
+        {
+          "type": "text",
+          "id": "slide_title",
+          "label": "Título del Slide",
+          "default": "Título del Slide 1"
+        },
+        {
+          "type": "textarea",
+          "id": "slide_description",
+          "label": "Descripción del Slide",
+          "default": "Esta es la descripción del Slide 1."
+        },
+        {
+          "type": "image_picker",
+          "id": "slide_image",
+          "label": "Imagen del Slide"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Two Column Slider",
+      "category": "Custom Sections"
+    }
+  ]
+}
+{% endschema %}
+
+<div class="custom-slider">
+  <div class="slides-wrapper">
+    {% for block in section.blocks %}
+      <div class="slide{% if forloop.first %} active{% endif %}" id="slide-{{ forloop.index }}">
+        <div class="text-column">
+          <h2>{{ block.settings.slide_title }}</h2>
+          <p>{{ block.settings.slide_description }}</p>
+          <button class="next-button" data-target="{% if forloop.last %}slide-1{% else %}slide-{{ forloop.index | plus: 1 }}{% endif %}">
+            {% if forloop.last %}
+              Inicio
+            {% else %}
+              Siguiente
+            {% endif %}
+          </button>
+        </div>
+        <div class="image-column">
+          <img 
+            src="{{ block.settings.slide_image | file_url }}" 
+            alt="{{ block.settings.slide_title }}" 
+            width="600" 
+            height="400" />
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+
+
+<style>
+  .custom-slider .image-column img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+.custom-slider-section .slider-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.custom-slider-section .left-column,
+.custom-slider-section .right-column {
+  flex: 1;
+  text-align: center;
+}
+.custom-slider-section .left-column {
+  margin-right: 20px;
+}
+.custom-slider-section .text-slide,
+.custom-slider-section .image-slide {
+  transition: opacity 0.5s ease-in-out;
+}
+.custom-slider-section .text-slide[style*="display: none;"],
+.custom-slider-section .image-slide[style*="display: none;"] {
+  opacity: 0;
+}
+.custom-slider-section .text-slide[style*="display: block;"],
+.custom-slider-section .image-slide[style*="display: block;"] {
+  opacity: 1;
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const slides = document.querySelectorAll(".text-slide");
+  const images = document.querySelectorAll(".image-slide");
+  const buttons = document.querySelectorAll(".next-slide");
+
+  buttons.forEach(button => {
+    button.addEventListener("click", function() {
+      const currentSlide = parseInt(button.parentElement.dataset.slide);
+      const nextSlide = button.dataset.next % (slides.length + 1) || 1;
+
+      slides.forEach(slide => (slide.style.display = "none"));
+      images.forEach(image => (image.style.display = "none"));
+
+      document.querySelector(`.text-slide[data-slide="${nextSlide}"]`).style.display = "block";
+      document.querySelector(`.image-slide[data-slide="${nextSlide}"]`).style.display = "block";
+    });
+  });
+});
+</script>

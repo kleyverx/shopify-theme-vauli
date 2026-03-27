@@ -1,0 +1,6 @@
+# Shopify Theme Exclusions
+config.yml
+.shopify
+node_modules/
+.DS_Store
+*.log
