@@ -350,8 +350,9 @@ t4s_group_btns_split
 		</div>
    {%- endif -%}
 
+	{%- unless localization.country.iso_code == 'VE' -%}
 	{%- if se_stts.cart_des != '0' -%}
-	<div class="t4s-site-nav__icon t4s-site-nav__cart">	
+	<div class="t4s-site-nav__icon t4s-site-nav__cart">
 		<a href="{{ routes.cart_url }}"{% if request.page_type != 'cart' and settings.cart_type != 'disable' %} data-drawer-delay- data-drawer-options='{ "id":"#t4s-mini_cart" }'{% endif %}>
 			<span class="t4s-pr t4s-icon-cart__wrap">
 			  <svg class="t4s-icon t4s-icon--cart" aria-hidden="true" focusable="false" role="presentation"><use href="#icon-h-cart"></use></svg>
@@ -364,6 +365,7 @@ t4s_group_btns_split
 		</a>
 	</div>
 	{%- endif -%}
+	{%- endunless -%}
 
 	{%- if isShowMenuBtn -%}
 	<div class="t4s-site-nav__icon t4s-site-nav__btnMenu t4s-d-none t4s-d-lg-block">{%- render 'push_menu' -%}</div> 
