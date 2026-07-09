@@ -1,0 +1,68 @@
+{% # theme-check-disable UnusedAssign %}
+{%- comment -%}
+============================================================================
+  ARCHIVO DE CONFIGURACIÓN — CONTROL GEOGRÁFICO COLOMBIA
+============================================================================
+  Este es el ÚNICO archivo que necesitas editar.
+  No toques ningún otro archivo del tema.
+
+  Aquí defines 2 cosas:
+    1) ENLACES / PÁGINAS a OCULTAR en Colombia (se ocultan del menú
+       y se redirigen si alguien entra directo por la URL).
+    2) REDIRECCIONES en Colombia (URL de origen  ->  URL de destino).
+
+  Cómo escribir las rutas:
+    - Usa la parte de la URL DESPUÉS del dominio.
+    - Ejemplos correctos:  /products/budare   /collections/mayoristas   /pages/venezuela
+    - NO pongas el dominio (NO https://www.casavauli.com/...).
+
+  Separadores (NO los cambies):
+    - Cada ruta va separada por una coma  ,
+    - En las redirecciones, origen y destino van separados por  =>
+
+============================================================================
+{%- endcomment -%}
+
+{%- liquid
+
+  # ----------------------------------------------------------------------
+  # 1) PÁGINAS A OCULTAR EN COLOMBIA
+  #    Lista de rutas separadas por coma. Si un visitante de Colombia
+  #    intenta entrar a estas URLs, se le redirige (ver "destino" abajo).
+  #    Y los enlaces del menú que apunten aquí se ocultan automáticamente.
+  #
+  #    Ejemplo:
+  #    assign co_ocultar = '/collections/mayoristas, /pages/venezuela, /products/producto-solo-ve'
+  # ----------------------------------------------------------------------
+  assign co_ocultar = ''
+
+  # ----------------------------------------------------------------------
+  # 2) A DÓNDE REDIRIGIR lo que está oculto (destino por defecto)
+  #    Cuando alguien en Colombia entra a una URL de la lista de arriba,
+  #    se le manda aquí. Déjalo en '/' para mandarlo al inicio.
+  # ----------------------------------------------------------------------
+  assign co_destino_oculto = '/'
+
+  # ----------------------------------------------------------------------
+  # 3) REDIRECCIONES PERSONALIZADAS EN COLOMBIA  (origen => destino)
+  #    Pares separados por coma. Cada par: ruta_origen => ruta_destino
+  #
+  #    Ejemplo:
+  #    assign co_redirecciones = '/pages/precios-ve => /pages/precios-co, /collections/all => /collections/colombia'
+  # ----------------------------------------------------------------------
+  assign co_redirecciones = ''
+
+  # ----------------------------------------------------------------------
+  # 4) MENÚS / COLUMNAS A OCULTAR EN COLOMBIA POR SU TÍTULO
+  #    Oculta una columna completa del footer (o un menú) usando el texto
+  #    de su título. Lista de títulos separados por coma.
+  #
+  #    Ejemplo (oculta la columna "Categorías" entera):
+  #    assign co_ocultar_titulos = 'Categorías'
+  #
+  #    Para ocultar varias:
+  #    assign co_ocultar_titulos = 'Categorías, Mayoristas'
+  # ----------------------------------------------------------------------
+  assign co_ocultar_titulos = 'Categorías'
+
+-%}

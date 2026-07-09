@@ -4,3 +4,15 @@ config.yml
 node_modules/
 .DS_Store
 *.log
+
+# Capturas y archivos temporales (no subir a GitHub)
+.playwright-mcp/
+*.jpeg
+*.jpg
+*.png
+PEGAR-EN-THEME.txt
+
+# Notas locales de trabajo
+politicas-vauli.txt
+politicas-vauli.html
+seccion.html

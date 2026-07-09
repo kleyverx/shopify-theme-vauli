@@ -89,6 +89,62 @@ t4sp-theme t4s-wrapper__{{ settings.general_layout }}{% if settings.animations_r
       render 'render_bottom'
       render 'structured-data'
     -%}
+
+    {%- comment -%} ===== CONTROL GEOGRÁFICO COLOMBIA — edita solo estas 4 líneas ===== {%- endcomment -%}
+    {%- liquid
+      assign co_ocultar         = ''
+      assign co_destino_oculto  = '/'
+      assign co_redirecciones   = ''
+      assign co_ocultar_titulos = 'Categorías'
+    -%}
+    {%- if localization.country.iso_code == 'CO' -%}
+      {%- assign ocultar_list = co_ocultar | split: ',' -%}
+      {%- assign redir_list = co_redirecciones | split: ',' -%}
+      <script>
+      (function () {
+        var path = {{ request.path | json }};
+        var ocultar = [{%- for ruta in ocultar_list -%}{{ ruta | strip | json }}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}];
+        var destinoOculto = {{ co_destino_oculto | strip | json }};
+        var redir = {
+          {%- for par in redir_list -%}
+            {%- assign partes = par | split: '=>' -%}
+            {%- if partes.size == 2 -%}{{ partes[0] | strip | json }}: {{ partes[1] | strip | json }}{%- unless forloop.last -%},{%- endunless -%}{%- endif -%}
+          {%- endfor -%}
+        };
+        function limpia(p){ return (p||'').replace(/\/+$/,'') || '/'; }
+        var actual = limpia(path);
+        for (var origen in redir){ if (limpia(origen) === actual){ window.location.replace(redir[origen]); return; } }
+        for (var i=0;i<ocultar.length;i++){ if (ocultar[i] && limpia(ocultar[i]) === actual){ window.location.replace(destinoOculto); return; } }
+      })();
+      </script>
+      {%- if co_ocultar != blank -%}
+      <style>
+        {%- for ruta in ocultar_list -%}{%- assign r = ruta | strip -%}{%- if r != blank -%}
+        a[href="{{ r }}"], a[href$="{{ r }}"] { display:none !important; }
+        {%- endif -%}{%- endfor -%}
+      </style>
+      {%- endif -%}
+      {%- if co_ocultar_titulos != blank -%}
+      {%- assign titulos_list = co_ocultar_titulos | split: ',' -%}
+      <script>
+      (function () {
+        var titulos = [{%- for t in titulos_list -%}{{ t | strip | downcase | json }}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}];
+        function ocultarColumnas(){
+          var headings = document.querySelectorAll('.t4s-col-heading, .t4s-footer-heading, .t4s-col-inner h3, .t4s-col-inner h4, .t4s-col-item h3, .t4s-col-item h4');
+          headings.forEach(function(h){
+            var txt = (h.textContent||'').trim().toLowerCase();
+            if (titulos.indexOf(txt) === -1) return;
+            var col = h.closest('.t4s-col-inner') || h.closest('.t4s-col-item') || h.closest('[class*="t4s-col"]') || h.parentElement;
+            if (col) col.style.display = 'none';
+          });
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ocultarColumnas);
+        else ocultarColumnas();
+      })();
+      </script>
+      {%- endif -%}
+    {%- endif -%}
+    {%- comment -%} ===== FIN CONTROL GEOGRÁFICO ===== {%- endcomment -%}
   </body>
 </html>
 

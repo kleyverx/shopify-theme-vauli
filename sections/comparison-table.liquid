@@ -1,0 +1,546 @@
+<!-- sections/comparison-table.liquid -->
+{{ 'section.css' | asset_url | stylesheet_tag }}
+{{ 'comparison-table.css' | asset_url | stylesheet_tag }}
+{%- liquid
+    assign sid = section.id
+    assign se_stts = section.settings
+    assign se_blocks = section.blocks
+    assign stt_layout = se_stts.layout
+
+    if stt_layout == 't4s-se-container'
+        assign html_layout = '<div class="t4s-container">__</div></div>' | split: '__'
+    elsif stt_layout == 't4s-container-wrap'
+        assign html_layout = '<div class="t4s-container">__</div>' | split: '__'
+    else
+        assign html_layout = '__' | split: '__'
+    endif
+
+    assign t4s_se_class = 't4s_nt_se_' | append: sid
+    if se_stts.use_cus_css and se_stts.code_cus_css != blank
+        render 'se_cus_css', code_cus_css: se_stts.code_cus_css, t4s_se_class: t4s_se_class
+    endif
+
+    assign feature_rows = ''
+    for i in (1..8)
+        assign key = 'feature_' | append: i
+        assign val = se_stts[key]
+        if val != blank
+            if feature_rows == blank
+                assign feature_rows = val
+            else
+                assign feature_rows = feature_rows | append: '~~' | append: val
+            endif
+        endif
+    endfor
+    assign feature_rows = feature_rows | split: '~~'
+
+    assign use_button = false
+-%}
+
+<div class="t4s-section-inner {{ t4s_se_class }} t4s_nt_se_{{ sid }} {{ stt_layout }}" {% render 'section_style', se_stts: se_stts -%} >
+    {{- html_layout[0] -}}
+    {%- if stt_layout == 't4s-se-container' -%}
+        <div class="t4s-container-inner">
+    {%- endif -%}
+    {%- render 'section_tophead', se_stts: se_stts -%}
+
+    <div class="t4s-comparison{% if se_stts.striped %} t4s-comparison--striped{% endif %}" style="--cmp-fs-title:{{ se_stts.fs_title }}px;--cmp-fs-title-mb:{{ se_stts.fs_title_mb }}px;--cmp-fs-cell:{{ se_stts.fs_cell }}px;--cmp-fs-cell-mb:{{ se_stts.fs_cell_mb }}px;--cmp-cell-pd:{{ se_stts.cell_padding }}px;--cmp-yes-cl:{{ se_stts.yes_color }};--cmp-no-cl:{{ se_stts.no_color }};--cmp-img-size:{{ se_stts.img_size }}px;--cmp-img-size-mb:{{ se_stts.img_size_mb }}px;">
+        <div class="t4s-comparison__wrap">
+            <table class="t4s-comparison__table">
+                <thead class="t4s-comparison__thead">
+                    <tr>
+                        <th class="t4s-comparison__feature-head">{{ se_stts.feature_col_label | escape }}</th>
+                        {%- for block in se_blocks -%}
+                            {%- assign bk = block.settings -%}
+                            <th class="t4s-comparison__col{% if bk.featured %} t4s-comparison__col--featured{% endif %}" {{ block.shopify_attributes }}>
+                                {%- if bk.featured and bk.badge_text != blank -%}
+                                    <span class="t4s-comparison__badge">{{ bk.badge_text | escape }}</span>
+                                {%- endif -%}
+                                {%- if bk.image != blank -%}
+                                    <span class="t4s-comparison__img">
+                                        {{ bk.image | image_url: width: 300 | image_tag: loading: 'lazy', widths: '100,150,200,300,400', alt: bk.title }}
+                                    </span>
+                                {%- endif -%}
+                                <span class="t4s-comparison__col-title">{{ bk.title | escape }}</span>
+                                {%- if bk.subtitle != blank -%}
+                                    <span class="t4s-comparison__col-sub">{{ bk.subtitle | escape }}</span>
+                                {%- endif -%}
+                            </th>
+                        {%- endfor -%}
+                    </tr>
+                </thead>
+                <tbody>
+                    {%- for feature in feature_rows -%}
+                        {%- assign row_index = forloop.index -%}
+                        <tr>
+                            <td>{{ feature | escape }}</td>
+                            {%- for block in se_blocks -%}
+                                {%- liquid
+                                    assign bk = block.settings
+                                    assign cell_key = 'cell_' | append: row_index
+                                    assign cell_val = bk[cell_key] | strip
+                                    assign cell_lower = cell_val | downcase
+                                -%}
+                                <td class="{% if bk.featured %}t4s-comparison__col--featured{% endif %}">
+                                    {%- if cell_lower == 'yes' or cell_lower == 'si' or cell_lower == 'sí' or cell_lower == 'true' or cell_lower == '1' or cell_val == '✓' -%}
+                                        <span class="t4s-comparison__icon t4s-comparison__icon--yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+                                    {%- elsif cell_lower == 'no' or cell_lower == 'false' or cell_lower == '0' or cell_val == '✗' or cell_val == 'x' -%}
+                                        <span class="t4s-comparison__icon t4s-comparison__icon--no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></span>
+                                    {%- elsif cell_val != blank -%}
+                                        <span class="t4s-comparison__cell-text">{{ cell_val | escape }}</span>
+                                    {%- else -%}
+                                        <span class="t4s-comparison__icon t4s-comparison__icon--no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></span>
+                                    {%- endif -%}
+                                </td>
+                            {%- endfor -%}
+                        </tr>
+                    {%- endfor -%}
+
+                    {%- assign has_btn = false -%}
+                    {%- for block in se_blocks -%}
+                        {%- if block.settings.button_label != blank and block.settings.button_link != blank -%}{%- assign has_btn = true -%}{%- break -%}{%- endif -%}
+                    {%- endfor -%}
+                    {%- if has_btn -%}
+                        <tr>
+                            <td></td>
+                            {%- for block in se_blocks -%}
+                                {%- assign bk = block.settings -%}
+                                <td class="t4s-comparison__btn-cell{% if bk.featured %} t4s-comparison__col--featured{% endif %}">
+                                    {%- if bk.button_label != blank and bk.button_link != blank -%}
+                                        {%- assign use_button = true -%}
+                                        <a class="t4s-btn t4s-btn-base t4s-btn-style-{{ se_stts.btn_style }} t4s-btn-size-{{ se_stts.btn_size }} t4s-btn-color-{% if bk.featured %}primary{% else %}{{ se_stts.btn_cl }}{% endif %}{% if se_stts.btn_style == 'default' or se_stts.btn_style == 'outline' %} t4s-btn-effect-{{ se_stts.btn_effect }}{% endif %}" href="{{ bk.button_link }}" target="{{ bk.open_link }}">{{ bk.button_label | escape }}</a>
+                                    {%- endif -%}
+                                </td>
+                            {%- endfor -%}
+                        </tr>
+                    {%- endif -%}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {%- if stt_layout == 't4s-se-container' -%}</div>{%- endif -%}
+    {{- html_layout[1] -}}
+</div>
+
+{%- if use_button -%}
+    {{ 'button-style.css' | asset_url | stylesheet_tag }}
+    <link href="{{ 'custom-effect.css' | asset_url }}" rel="stylesheet" media="print" onload="this.media='all'">
+{%- endif -%}
+
+{%- schema -%}
+{
+    "name": "Comparison table",
+    "tag": "section",
+    "class": "t4s-section t4s-section-all t4s-comparison-section",
+    "settings": [
+        {
+            "type": "header",
+            "content": "1. Heading options"
+        },
+        {
+            "type": "select",
+            "id": "design_heading",
+            "label": "+ Design heading",
+            "default": "1",
+            "options": [
+                { "value": "1", "label": "Design 01" },
+                { "value": "2", "label": "Design 02" },
+                { "value": "3", "label": "Design 03" },
+                { "value": "4", "label": "Design 04" },
+                { "value": "5", "label": "Design 05" },
+                { "value": "7", "label": "Design 07" }
+            ]
+        },
+        {
+            "type": "select",
+            "id": "heading_align",
+            "label": "+ Heading align",
+            "default": "t4s-text-center",
+            "options": [
+                { "value": "t4s-text-start", "label": "Left" },
+                { "value": "t4s-text-center", "label": "Center" },
+                { "value": "t4s-text-end", "label": "Right" }
+            ]
+        },
+        {
+            "type": "text",
+            "id": "top_heading",
+            "label": "+ Heading",
+            "default": "¿Por qué elegir el Budare Vauli?"
+        },
+        {
+            "type": "textarea",
+            "id": "top_subheading",
+            "label": "+ Subheading"
+        },
+        {
+            "type": "number",
+            "id": "tophead_mb",
+            "label": "+ Space bottom (px)",
+            "info": "The vertical spacing between heading and content.",
+            "default": 30
+        },
+        {
+            "type": "header",
+            "content": "2. Feature rows"
+        },
+        {
+            "type": "paragraph",
+            "content": "Each line below is a comparison row (a feature). Leave blank to hide the row. Then fill the matching value in each column block."
+        },
+        {
+            "type": "text",
+            "id": "feature_col_label",
+            "label": "Features column label",
+            "default": "Características"
+        },
+        { "type": "text", "id": "feature_1", "label": "Feature 1", "default": "Recubrimiento antiadherente no tóxico" },
+        { "type": "text", "id": "feature_2", "label": "Feature 2", "default": "Calentamiento uniforme" },
+        { "type": "text", "id": "feature_3", "label": "Feature 3", "default": "Compatible con 3 tipos de estufa" },
+        { "type": "text", "id": "feature_4", "label": "Feature 4", "default": "Asa de arco para fácil agarre" },
+        { "type": "text", "id": "feature_5", "label": "Feature 5", "default": "Tamaño ideal de 30 cm" },
+        { "type": "text", "id": "feature_6", "label": "Feature 6", "default": "Envío gratis contraentrega" },
+        { "type": "text", "id": "feature_7", "label": "Feature 7", "default": "12 meses de garantía" },
+        { "type": "text", "id": "feature_8", "label": "Feature 8", "default": "Las arepas no se pegan" },
+        {
+            "type": "header",
+            "content": "3. Table style"
+        },
+        {
+            "type": "checkbox",
+            "id": "striped",
+            "label": "Striped rows",
+            "default": true
+        },
+        {
+            "type": "range",
+            "id": "cell_padding",
+            "min": 8,
+            "max": 30,
+            "step": 1,
+            "unit": "px",
+            "label": "Cell padding",
+            "default": 16
+        },
+        {
+            "type": "range",
+            "id": "img_size",
+            "min": 40,
+            "max": 160,
+            "step": 2,
+            "unit": "px",
+            "label": "Image size",
+            "default": 90
+        },
+        {
+            "type": "range",
+            "id": "img_size_mb",
+            "min": 32,
+            "max": 90,
+            "step": 2,
+            "unit": "px",
+            "label": "Image size (Mobile)",
+            "default": 56
+        },
+        {
+            "type": "range",
+            "id": "fs_title",
+            "min": 12,
+            "max": 30,
+            "step": 0.5,
+            "unit": "px",
+            "label": "Column title size",
+            "default": 17
+        },
+        {
+            "type": "range",
+            "id": "fs_title_mb",
+            "min": 12,
+            "max": 26,
+            "step": 0.5,
+            "unit": "px",
+            "label": "Column title size (Mobile)",
+            "default": 15
+        },
+        {
+            "type": "range",
+            "id": "fs_cell",
+            "min": 10,
+            "max": 22,
+            "step": 0.5,
+            "unit": "px",
+            "label": "Cell text size",
+            "default": 14
+        },
+        {
+            "type": "range",
+            "id": "fs_cell_mb",
+            "min": 10,
+            "max": 20,
+            "step": 0.5,
+            "unit": "px",
+            "label": "Cell text size (Mobile)",
+            "default": 13
+        },
+        {
+            "type": "color",
+            "id": "yes_color",
+            "label": "\"Yes\" icon color",
+            "default": "#2bae66"
+        },
+        {
+            "type": "color",
+            "id": "no_color",
+            "label": "\"No\" icon color",
+            "default": "#e25563"
+        },
+        {
+            "type": "header",
+            "content": "+ Buttons"
+        },
+        {
+            "type": "select",
+            "id": "btn_style",
+            "label": "Button style",
+            "default": "default",
+            "options": [
+                { "value": "default", "label": "Default" },
+                { "value": "outline", "label": "Outline" },
+                { "value": "bordered", "label": "Bordered bottom" },
+                { "value": "link", "label": "Link" }
+            ]
+        },
+        {
+            "type": "select",
+            "id": "btn_size",
+            "label": "Button size",
+            "default": "medium",
+            "options": [
+                { "value": "small", "label": "Extra small" },
+                { "value": "extra-small", "label": "Small" },
+                { "value": "medium", "label": "Medium" },
+                { "value": "extra-medium", "label": "Large" },
+                { "value": "large", "label": "Extra large" }
+            ]
+        },
+        {
+            "type": "select",
+            "id": "btn_cl",
+            "label": "Button color (non-featured)",
+            "default": "dark",
+            "options": [
+                { "value": "light", "label": "Light" },
+                { "value": "dark", "label": "Dark" },
+                { "value": "primary", "label": "Primary" },
+                { "value": "custom1", "label": "Custom color 1" },
+                { "value": "custom2", "label": "Custom color 2" }
+            ]
+        },
+        {
+            "type": "select",
+            "id": "btn_effect",
+            "label": "Button hover effect",
+            "default": "fade",
+            "info": "Only working button style default, outline",
+            "options": [
+                { "value": "default", "label": "Default" },
+                { "value": "fade", "label": "Fade" },
+                { "value": "rectangle-out", "label": "Rectangle out" },
+                { "value": "sweep-to-right", "label": "Sweep to right" },
+                { "value": "sweep-to-left", "label": "Sweep to left" },
+                { "value": "shadow", "label": "Shadow" }
+            ]
+        },
+        {
+            "type": "header",
+            "content": "4. Design options"
+        },
+        {
+            "type": "select",
+            "id": "layout",
+            "default": "t4s-container-wrap",
+            "label": "Layout",
+            "options": [
+                { "value": "t4s-se-container", "label": "Container" },
+                { "value": "t4s-container-wrap", "label": "Wrapped container" },
+                { "value": "t4s-container-fluid", "label": "Full width" }
+            ]
+        },
+        {
+            "type": "color",
+            "id": "cl_bg",
+            "label": "Background"
+        },
+        {
+            "type": "color_background",
+            "id": "cl_bg_gradient",
+            "label": "Background gradient"
+        },
+        {
+            "type": "text",
+            "id": "mg",
+            "label": "Margin",
+            "info": "Margin top, margin right, margin bottom, margin left. If you not use to blank",
+            "default": ",,50px,",
+            "placeholder": ",,50px,"
+        },
+        {
+            "type": "text",
+            "id": "pd",
+            "label": "Padding",
+            "placeholder": "50px,,50px,"
+        },
+        {
+            "type": "header",
+            "content": "+ Design Tablet Options"
+        },
+        { "type": "text", "id": "mg_tb", "label": "Margin", "placeholder": ",,50px," },
+        { "type": "text", "id": "pd_tb", "label": "Padding", "placeholder": ",,50px," },
+        {
+            "type": "header",
+            "content": "+ Design Mobile Options"
+        },
+        { "type": "text", "id": "mg_mb", "label": "Margin", "default": ",,30px,", "placeholder": ",,50px," },
+        { "type": "text", "id": "pd_mb", "label": "Padding", "placeholder": ",,50px," },
+        {
+            "type": "header",
+            "content": "5. Custom css"
+        },
+        {
+            "id": "use_cus_css",
+            "type": "checkbox",
+            "label": "Use custom css",
+            "default": false,
+            "info": "If you want custom style for this section."
+        },
+        {
+            "id": "code_cus_css",
+            "type": "textarea",
+            "label": "Code custom css",
+            "info": "Use selector .SectionID to style css"
+        }
+    ],
+    "blocks": [
+        {
+            "type": "column",
+            "name": "Column",
+            "settings": [
+                {
+                    "type": "image_picker",
+                    "id": "image",
+                    "label": "Column image",
+                    "info": "Optional. Shown above the title."
+                },
+                {
+                    "type": "text",
+                    "id": "title",
+                    "label": "Column title",
+                    "default": "Budare Vauli"
+                },
+                {
+                    "type": "text",
+                    "id": "subtitle",
+                    "label": "Subtitle / price",
+                    "info": "Optional. e.g. a price or short label."
+                },
+                {
+                    "type": "checkbox",
+                    "id": "featured",
+                    "label": "Highlight this column",
+                    "default": false
+                },
+                {
+                    "type": "text",
+                    "id": "badge_text",
+                    "label": "Badge text",
+                    "info": "Shown only when the column is highlighted.",
+                    "default": "Recomendado"
+                },
+                {
+                    "type": "header",
+                    "content": "Cell values (one per feature row)"
+                },
+                {
+                    "type": "paragraph",
+                    "content": "Type yes / no for a check or cross icon, or any text/value (e.g. 500g, 2 years, $45). Row order matches the feature rows above."
+                },
+                { "type": "text", "id": "cell_1", "label": "Value for Feature 1", "default": "yes" },
+                { "type": "text", "id": "cell_2", "label": "Value for Feature 2", "default": "yes" },
+                { "type": "text", "id": "cell_3", "label": "Value for Feature 3", "default": "no" },
+                { "type": "text", "id": "cell_4", "label": "Value for Feature 4", "default": "no" },
+                { "type": "text", "id": "cell_5", "label": "Value for Feature 5", "default": "yes" },
+                { "type": "text", "id": "cell_6", "label": "Value for Feature 6" },
+                { "type": "text", "id": "cell_7", "label": "Value for Feature 7" },
+                { "type": "text", "id": "cell_8", "label": "Value for Feature 8" },
+                {
+                    "type": "header",
+                    "content": "Button"
+                },
+                { "type": "text", "id": "button_label", "label": "Button label", "info": "If set blank will not show" },
+                { "type": "url", "id": "button_link", "label": "Link to" },
+                {
+                    "type": "select",
+                    "id": "open_link",
+                    "label": "Open link in",
+                    "default": "_self",
+                    "options": [
+                        { "value": "_self", "label": "Current window" },
+                        { "value": "_blank", "label": "New window" }
+                    ]
+                }
+            ]
+        }
+    ],
+    "presets": [
+        {
+            "name": "Comparison table",
+            "category": "Text",
+            "settings": {
+                "top_heading": "¿Por qué elegir el Budare Vauli?",
+                "feature_col_label": "Características"
+            },
+            "blocks": [
+                {
+                    "type": "column",
+                    "settings": {
+                        "title": "Budare Vauli",
+                        "subtitle": "Cerámica premium",
+                        "featured": true,
+                        "badge_text": "Recomendado",
+                        "cell_1": "yes",
+                        "cell_2": "yes",
+                        "cell_3": "yes",
+                        "cell_4": "yes",
+                        "cell_5": "30 cm",
+                        "cell_6": "yes",
+                        "cell_7": "yes",
+                        "cell_8": "yes",
+                        "button_label": "Lo quiero",
+                        "button_link": "/products/budare"
+                    }
+                },
+                {
+                    "type": "column",
+                    "settings": {
+                        "title": "Budare común",
+                        "subtitle": "Otras marcas",
+                        "featured": false,
+                        "cell_1": "no",
+                        "cell_2": "no",
+                        "cell_3": "no",
+                        "cell_4": "no",
+                        "cell_5": "Varía",
+                        "cell_6": "no",
+                        "cell_7": "no",
+                        "cell_8": "no"
+                    }
+                }
+            ]
+        }
+    ]
+}
+{% endschema %}
+
+{%- javascript -%}
+{%- endjavascript -%}

@@ -1,0 +1,102 @@
+{%- comment -%}
+============================================================================
+  MOTOR DE CONTROL GEOGRÁFICO — NO EDITAR
+  Lee snippets/config-colombia.liquid y aplica ocultar/redirigir en Colombia.
+  Se incluye una sola vez desde layout/theme.liquid.
+============================================================================
+{%- endcomment -%}
+
+{%- render 'config-colombia' -%}
+
+{%- liquid
+  assign is_colombia = false
+  if localization.country.iso_code == 'CO'
+    assign is_colombia = true
+  endif
+
+  assign ocultar_list = co_ocultar | split: ','
+  assign redir_list = co_redirecciones | split: ','
+  assign current_path = request.path
+-%}
+
+{%- if is_colombia -%}
+
+  {%- comment -%} Construye una lista JS de rutas a ocultar/redirigir y sus destinos {%- endcomment -%}
+  <script>
+  (function () {
+    var path = {{ current_path | json }};
+
+    // Rutas ocultas -> destino por defecto
+    var ocultar = [
+      {%- for ruta in ocultar_list -%}
+        {{ ruta | strip | json }}{%- unless forloop.last -%},{%- endunless -%}
+      {%- endfor -%}
+    ];
+    var destinoOculto = {{ co_destino_oculto | strip | json }};
+
+    // Redirecciones personalizadas origen => destino
+    var redir = {
+      {%- for par in redir_list -%}
+        {%- assign partes = par | split: '=>' -%}
+        {%- if partes.size == 2 -%}
+          {{ partes[0] | strip | json }}: {{ partes[1] | strip | json }}{%- unless forloop.last -%},{%- endunless -%}
+        {%- endif -%}
+      {%- endfor -%}
+    };
+
+    function limpia(p) { return (p || '').replace(/\/+$/, '') || '/'; }
+    var actual = limpia(path);
+
+    // 1) Redirecciones personalizadas (tienen prioridad)
+    for (var origen in redir) {
+      if (limpia(origen) === actual) { window.location.replace(redir[origen]); return; }
+    }
+    // 2) Rutas ocultas -> destino por defecto
+    for (var i = 0; i < ocultar.length; i++) {
+      if (ocultar[i] && limpia(ocultar[i]) === actual) { window.location.replace(destinoOculto); return; }
+    }
+  })();
+  </script>
+
+  {%- comment -%} Oculta del menú los enlaces que apunten a rutas ocultas {%- endcomment -%}
+  {%- if ocultar_list.size > 0 and co_ocultar != blank -%}
+    <style>
+      {%- for ruta in ocultar_list -%}
+        {%- assign r = ruta | strip -%}
+        {%- if r != blank -%}
+          a[href="{{ r }}"], a[href$="{{ r }}"] { display: none !important; }
+        {%- endif -%}
+      {%- endfor -%}
+    </style>
+  {%- endif -%}
+
+  {%- comment -%} Oculta columnas/menús completos del footer por su título {%- endcomment -%}
+  {%- if co_ocultar_titulos != blank -%}
+    {%- assign titulos_list = co_ocultar_titulos | split: ',' -%}
+    <script>
+    (function () {
+      var titulos = [
+        {%- for t in titulos_list -%}
+          {{ t | strip | downcase | json }}{%- unless forloop.last -%},{%- endunless -%}
+        {%- endfor -%}
+      ];
+      function ocultarColumnas() {
+        var headings = document.querySelectorAll('.t4s-col-heading, .t4s-footer-heading, .t4s-col-inner h3, .t4s-col-inner h4');
+        headings.forEach(function (h) {
+          var txt = (h.textContent || '').trim().toLowerCase();
+          if (titulos.indexOf(txt) === -1) return;
+          // Sube hasta la columna contenedora y la oculta entera
+          var col = h.closest('.t4s-col-inner') || h.closest('[class*="t4s-col"]') || h.parentElement;
+          if (col) col.style.display = 'none';
+        });
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', ocultarColumnas);
+      } else {
+        ocultarColumnas();
+      }
+    })();
+    </script>
+  {%- endif -%}
+
+{%- endif -%}
