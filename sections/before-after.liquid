@@ -1,0 +1,378 @@
+<!-- sections/before-after.liquid -->
+{{ 'section.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign sid = section.id
+  assign se_stts = section.settings
+  assign se_blocks = section.blocks
+  assign stt_layout = se_stts.layout
+  assign t4s_se_class = 't4s_nt_se_' | append: sid
+  if stt_layout == 't4s-se-container'
+    assign html_layout = '<div class="t4s-container">__</div></div>' | split: '__'
+  elsif stt_layout == 't4s-container-wrap'
+    assign html_layout = '<div class="t4s-container">__</div>' | split: '__'
+  else
+    assign html_layout = '__' | split: '__'
+  endif
+  if se_stts.use_cus_css and se_stts.code_cus_css != blank
+    render 'se_cus_css', code_cus_css: se_stts.code_cus_css, t4s_se_class: t4s_se_class
+  endif
+-%}
+<div class="t4s-section-inner t4s-ba-section {{ t4s_se_class }} {{ stt_layout }}" {% render 'section_style', se_stts: se_stts %}>
+  {{- html_layout[0] -}}
+  {%- if stt_layout == 't4s-se-container' -%}<div class="t4s-container-inner">{%- endif -%}
+  {%- render 'section_tophead', se_stts: se_stts -%}
+  <div class="t4s-ba-grid t4s-row t4s-justify-content-center t4s-gx-md-{{ se_stts.space_h_item }} t4s-gy-md-{{ se_stts.space_v_item }} t4s-gx-{{ se_stts.space_h_item_mb }} t4s-gy-{{ se_stts.space_v_item_mb }}">
+    {%- for block in se_blocks -%}
+      {%- liquid
+        assign bk_stts = block.settings
+        assign before_img = bk_stts.image_before
+        assign after_img = bk_stts.image_after
+        assign start = bk_stts.start_position
+        assign before_alt = before_img.alt | escape
+        assign after_alt = after_img.alt | escape
+      -%}
+      <div class="t4s-col-item t4s-col-lg-{{ bk_stts.col_dk }} t4s-col-md-{{ bk_stts.col_tb }} t4s-col-{{ bk_stts.col_mb }}" {{ block.shopify_attributes }} timeline hdt-reveal="slide-in">
+        <div
+          class="t4s-ba t4s-ba--{{ bk_stts.cut_mode }} t4s-ba--mb-{{ bk_stts.mobile_behavior }}"
+          data-ba
+          data-ba-mode="{{ bk_stts.cut_mode }}"
+          data-ba-start="{{ start }}"
+          style="--ba-start: {{ start }}%;--ba-radius: {{ bk_stts.radius }}px;--ba-ratio: {{ bk_stts.aspect_ratio }};--ba-handle-cl: {{ bk_stts.handle_color }};--ba-label-bg: {{ bk_stts.label_bg }};--ba-label-cl: {{ bk_stts.label_color }}"
+        >
+          <div class="t4s-ba__frame">
+            <div class="t4s-ba__img t4s-ba__img--after">
+              {%- if after_img != blank -%}
+                {{ after_img | image_url: width: 1600 | image_tag: loading: 'lazy', sizes: '100vw', widths: '400,600,800,1000,1200,1400,1600', alt: after_alt, class: 't4s-ba__media' }}
+              {%- else -%}
+                {{ 'lifestyle-2' | placeholder_svg_tag: 't4s-ba__media t4s-placeholder-svg' }}
+              {%- endif -%}
+            </div>
+            <div class="t4s-ba__img t4s-ba__img--before">
+              {%- if before_img != blank -%}
+                {{ before_img | image_url: width: 1600 | image_tag: loading: 'lazy', sizes: '100vw', widths: '400,600,800,1000,1200,1400,1600', alt: before_alt, class: 't4s-ba__media' }}
+              {%- else -%}
+                {{ 'lifestyle-1' | placeholder_svg_tag: 't4s-ba__media t4s-placeholder-svg' }}
+              {%- endif -%}
+            </div>
+
+            {%- if bk_stts.show_labels -%}
+              {%- if bk_stts.label_before != blank -%}<span class="t4s-ba__label t4s-ba__label--before">{{ bk_stts.label_before }}</span>{%- endif -%}
+              {%- if bk_stts.label_after != blank -%}<span class="t4s-ba__label t4s-ba__label--after">{{ bk_stts.label_after }}</span>{%- endif -%}
+            {%- endif -%}
+
+            <input
+              type="range"
+              class="t4s-ba__range"
+              min="0"
+              max="100"
+              step="0.1"
+              value="{{ start }}"
+              aria-label="{{ bk_stts.label_before | default: 'Antes' }} / {{ bk_stts.label_after | default: 'Después' }}"
+              data-ba-range
+            >
+            <div class="t4s-ba__handle" data-ba-handle aria-hidden="true">
+              <span class="t4s-ba__handle-line"></span>
+              <span class="t4s-ba__handle-btn">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M9.5 7 5 12l4.5 5 1.4-1.4L7.8 12l3.1-3.6L9.5 7Zm5 0-1.4 1.4L16.2 12l-3.1 3.6L14.5 17 19 12l-4.5-5Z"/></svg>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    {%- endfor -%}
+  </div>
+  {%- if stt_layout == 't4s-se-container' -%}</div>{%- endif -%}
+  {{- html_layout[1] -}}
+</div>
+
+<style>
+.t4s-ba-section .t4s-ba { position: relative; width: 100%; }
+.t4s-ba__frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--ba-radius, 0px);
+  aspect-ratio: var(--ba-ratio, 4 / 3);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.t4s-ba--vertical .t4s-ba__frame { touch-action: pan-x; }
+.t4s-ba--hover .t4s-ba__frame { touch-action: auto; }
+.t4s-ba__img { position: absolute; inset: 0; }
+.t4s-ba__media { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.t4s-ba__img--before {
+  --ba-pos: var(--ba-start, 50%);
+  clip-path: inset(0 calc(100% - var(--ba-pos)) 0 0);
+}
+.t4s-ba--vertical .t4s-ba__img--before { clip-path: inset(0 0 calc(100% - var(--ba-pos)) 0); }
+
+.t4s-ba__label {
+  position: absolute;
+  top: 16px;
+  z-index: 3;
+  padding: 4px 12px;
+  font-size: 12px;
+  line-height: 1.6;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  border-radius: 100px;
+  background: var(--ba-label-bg, rgba(0,0,0,.6));
+  color: var(--ba-label-cl, #fff);
+  pointer-events: none;
+}
+.t4s-ba__label--before { left: 16px; }
+.t4s-ba__label--after { right: 16px; }
+
+.t4s-ba__range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  z-index: 4;
+}
+.t4s-ba--vertical .t4s-ba__range { cursor: ns-resize; }
+.t4s-ba--hover .t4s-ba__range { cursor: default; pointer-events: none; }
+.t4s-ba__range:focus-visible + .t4s-ba__handle .t4s-ba__handle-btn { outline: 2px solid var(--ba-handle-cl, #fff); outline-offset: 2px; }
+
+.t4s-ba__handle {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  left: var(--ba-start, 50%);
+  top: 0; bottom: 0;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.t4s-ba--vertical .t4s-ba__handle {
+  left: 0; right: 0;
+  top: var(--ba-start, 50%); bottom: auto;
+  transform: translateY(-50%);
+}
+.t4s-ba__handle-line {
+  position: absolute;
+  background: var(--ba-handle-cl, #fff);
+  box-shadow: 0 0 8px rgba(0,0,0,.35);
+}
+.t4s-ba--horizontal .t4s-ba__handle-line,
+.t4s-ba--hover .t4s-ba__handle-line { width: 2px; top: 0; bottom: 0; }
+.t4s-ba--vertical .t4s-ba__handle-line { height: 2px; left: 0; right: 0; }
+.t4s-ba__handle-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: var(--ba-handle-cl, #fff);
+  color: #111;
+  box-shadow: 0 2px 10px rgba(0,0,0,.3);
+}
+.t4s-ba--vertical .t4s-ba__handle-btn { transform: rotate(90deg); }
+.t4s-ba--hover .t4s-ba__handle-btn { display: none; }
+.t4s-ba--hover .t4s-ba__frame { cursor: col-resize; }
+
+@media (max-width: 1024px) {
+  .t4s-ba--mb-stack .t4s-ba__frame { aspect-ratio: auto; }
+  .t4s-ba--mb-stack .t4s-ba__img { position: relative; inset: auto; }
+  .t4s-ba--mb-stack .t4s-ba__img--before { clip-path: none; }
+  .t4s-ba--mb-stack .t4s-ba__img--after { margin-top: 8px; }
+  .t4s-ba--mb-stack .t4s-ba__media { height: auto; }
+  .t4s-ba--mb-stack .t4s-ba__range,
+  .t4s-ba--mb-stack .t4s-ba__handle { display: none; }
+  .t4s-ba--mb-stack .t4s-ba__label--before { top: 16px; }
+  .t4s-ba--mb-stack .t4s-ba__label--after { top: auto; bottom: 16px; }
+}
+</style>
+
+<script>
+(function () {
+  function clamp(n, min, max) { return Math.min(max, Math.max(min, n)); }
+
+  function setPos(el, pos) {
+    pos = clamp(pos, 0, 100);
+    el.style.setProperty('--ba-start', pos + '%');
+    var before = el.querySelector('.t4s-ba__img--before');
+    if (before) before.style.setProperty('--ba-pos', pos + '%');
+    var range = el.querySelector('[data-ba-range]');
+    if (range && Math.abs(parseFloat(range.value) - pos) > 0.01) range.value = pos;
+  }
+
+  function fromPointer(el, mode, clientX, clientY) {
+    var rect = el.getBoundingClientRect();
+    if (mode === 'vertical') return ((clientY - rect.top) / rect.height) * 100;
+    return ((clientX - rect.left) / rect.width) * 100;
+  }
+
+  function init(el) {
+    if (el.dataset.baReady) return;
+    el.dataset.baReady = '1';
+    var mode = el.dataset.baMode || 'horizontal';
+    var frame = el.querySelector('.t4s-ba__frame');
+    var range = el.querySelector('[data-ba-range]');
+    if (!frame) return;
+
+    setPos(el, parseFloat(el.dataset.baStart) || 50);
+
+    if (range) {
+      range.addEventListener('input', function () { setPos(el, parseFloat(range.value)); });
+    }
+
+    var update = function (e) {
+      setPos(el, fromPointer(frame, mode === 'vertical' ? 'vertical' : 'horizontal', e.clientX, e.clientY));
+    };
+
+    if (mode === 'hover') {
+      frame.addEventListener('pointermove', update);
+      return;
+    }
+
+    var dragging = false;
+    frame.addEventListener('pointerdown', function (e) {
+      dragging = true;
+      if (frame.setPointerCapture) { try { frame.setPointerCapture(e.pointerId); } catch (err) {} }
+      update(e);
+      e.preventDefault();
+    });
+    frame.addEventListener('pointermove', function (e) { if (dragging) update(e); });
+    frame.addEventListener('pointerup', function () { dragging = false; });
+    frame.addEventListener('pointercancel', function () { dragging = false; });
+  }
+
+  function initAll(root) {
+    var nodes = (root || document).querySelectorAll('[data-ba]');
+    for (var i = 0; i < nodes.length; i++) { init(nodes[i]); }
+  }
+
+  if (document.readyState !== 'loading') initAll();
+  else document.addEventListener('DOMContentLoaded', function () { initAll(); });
+
+  document.addEventListener('shopify:section:load', function (e) { initAll(e.target); });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Antes y después",
+  "tag": "section",
+  "class": "t4s-section t4s-section-all",
+  "settings": [
+    { "type": "header", "content": "1. Encabezado" },
+    { "type": "select", "id": "design_heading", "label": "Diseño del encabezado", "default": "1", "options": [
+      { "value": "1", "label": "Diseño 01" },
+      { "value": "2", "label": "Diseño 02" },
+      { "value": "3", "label": "Diseño 03" }
+    ] },
+    { "type": "select", "id": "heading_align", "label": "Alineación", "default": "t4s-text-center", "options": [
+      { "value": "t4s-text-start", "label": "Izquierda" },
+      { "value": "t4s-text-center", "label": "Centro" },
+      { "value": "t4s-text-end", "label": "Derecha" }
+    ] },
+    { "type": "text", "id": "top_heading", "label": "Título", "default": "Antes y después" },
+    { "type": "textarea", "id": "top_subheading", "label": "Subtítulo" },
+    { "type": "number", "id": "tophead_mb", "label": "Espacio inferior del encabezado (px)", "default": 30 },
+
+    { "type": "header", "content": "2. Espaciado entre items" },
+    { "type": "select", "id": "space_h_item", "label": "Horizontal (Escritorio)", "default": "20", "options": [
+      { "value": "0", "label": "0" }, { "value": "10", "label": "10px" }, { "value": "20", "label": "20px" }, { "value": "30", "label": "30px" }
+    ] },
+    { "type": "select", "id": "space_v_item", "label": "Vertical (Escritorio)", "default": "20", "options": [
+      { "value": "0", "label": "0" }, { "value": "10", "label": "10px" }, { "value": "20", "label": "20px" }, { "value": "30", "label": "30px" }
+    ] },
+    { "type": "select", "id": "space_h_item_mb", "label": "Horizontal (Móvil)", "default": "10", "options": [
+      { "value": "0", "label": "0" }, { "value": "10", "label": "10px" }, { "value": "20", "label": "20px" }, { "value": "30", "label": "30px" }
+    ] },
+    { "type": "select", "id": "space_v_item_mb", "label": "Vertical (Móvil)", "default": "20", "options": [
+      { "value": "0", "label": "0" }, { "value": "10", "label": "10px" }, { "value": "20", "label": "20px" }, { "value": "30", "label": "30px" }
+    ] },
+
+    { "type": "header", "content": "3. Diseño de la sección" },
+    { "type": "select", "id": "layout", "default": "t4s-container-wrap", "label": "Ancho", "options": [
+      { "value": "t4s-se-container", "label": "Contenedor" },
+      { "value": "t4s-container-wrap", "label": "Contenedor con margen" },
+      { "value": "t4s-container-fluid", "label": "Ancho completo" }
+    ] },
+    { "type": "color", "id": "cl_bg", "label": "Fondo" },
+    { "type": "color_background", "id": "cl_bg_gradient", "label": "Fondo degradado" },
+    { "type": "text", "id": "mg", "label": "Margen", "info": "Arriba, derecha, abajo, izquierda. Deja en blanco lo que no uses.", "default": ",,50px,", "placeholder": ",,50px," },
+    { "type": "text", "id": "pd", "label": "Padding", "placeholder": "50px,,50px," },
+    { "type": "header", "content": "+ Tablet" },
+    { "type": "text", "id": "mg_tb", "label": "Margen", "placeholder": ",,50px," },
+    { "type": "text", "id": "pd_tb", "label": "Padding", "placeholder": ",,50px," },
+    { "type": "header", "content": "+ Móvil" },
+    { "type": "text", "id": "mg_mb", "label": "Margen", "default": ",,30px,", "placeholder": ",,30px," },
+    { "type": "text", "id": "pd_mb", "label": "Padding", "placeholder": ",,30px," },
+
+    { "type": "header", "content": "4. CSS personalizado" },
+    { "type": "checkbox", "id": "use_cus_css", "label": "Usar CSS personalizado", "default": false, "info": "Usa el selector .SectionID para aplicar estilos." },
+    { "type": "textarea", "id": "code_cus_css", "label": "Código CSS" }
+  ],
+  "blocks": [
+    {
+      "type": "comparison",
+      "name": "Comparación",
+      "settings": [
+        { "type": "image_picker", "id": "image_before", "label": "Imagen ANTES" },
+        { "type": "image_picker", "id": "image_after", "label": "Imagen DESPUÉS" },
+
+        { "type": "header", "content": "Tipo de corte" },
+        { "type": "select", "id": "cut_mode", "label": "Modo de comparación", "default": "horizontal", "info": "Arrastrar = el usuario mueve el divisor. Hover = se revela al pasar el cursor.", "options": [
+          { "value": "horizontal", "label": "Arrastrar (horizontal)" },
+          { "value": "vertical", "label": "Arrastrar (vertical)" },
+          { "value": "hover", "label": "Revelar al pasar el cursor" }
+        ] },
+        { "type": "range", "id": "start_position", "label": "Posición inicial del divisor", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 50 },
+
+        { "type": "header", "content": "Etiquetas" },
+        { "type": "checkbox", "id": "show_labels", "label": "Mostrar etiquetas", "default": true },
+        { "type": "text", "id": "label_before", "label": "Etiqueta ANTES", "default": "Antes" },
+        { "type": "text", "id": "label_after", "label": "Etiqueta DESPUÉS", "default": "Después" },
+
+        { "type": "header", "content": "Apariencia" },
+        { "type": "select", "id": "aspect_ratio", "label": "Proporción de imagen", "default": "4 / 3", "options": [
+          { "value": "1 / 1", "label": "Cuadrada (1:1)" },
+          { "value": "4 / 3", "label": "Horizontal (4:3)" },
+          { "value": "3 / 2", "label": "Horizontal (3:2)" },
+          { "value": "16 / 9", "label": "Panorámica (16:9)" },
+          { "value": "3 / 4", "label": "Vertical (3:4)" },
+          { "value": "2 / 3", "label": "Vertical (2:3)" }
+        ] },
+        { "type": "range", "id": "radius", "label": "Bordes redondeados", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 8 },
+        { "type": "color", "id": "handle_color", "label": "Color del divisor", "default": "#ffffff" },
+        { "type": "color", "id": "label_bg", "label": "Fondo de etiqueta", "default": "#000000" },
+        { "type": "color", "id": "label_color", "label": "Texto de etiqueta", "default": "#ffffff" },
+
+        { "type": "header", "content": "Columnas" },
+        { "type": "select", "id": "col_dk", "label": "Ancho (Escritorio)", "default": "6", "options": [
+          { "value": "12", "label": "100%" }, { "value": "6", "label": "50%" }, { "value": "4", "label": "33%" }
+        ] },
+        { "type": "select", "id": "col_tb", "label": "Ancho (Tablet)", "default": "6", "options": [
+          { "value": "12", "label": "100%" }, { "value": "6", "label": "50%" }
+        ] },
+        { "type": "select", "id": "col_mb", "label": "Ancho (Móvil)", "default": "12", "options": [
+          { "value": "12", "label": "100%" }, { "value": "6", "label": "50%" }
+        ] },
+
+        { "type": "header", "content": "Comportamiento en móvil" },
+        { "type": "select", "id": "mobile_behavior", "label": "En móvil", "default": "slider", "info": "Slider = mismo deslizable táctil. Apilar = muestra Antes y Después una encima de otra.", "options": [
+          { "value": "slider", "label": "Slider táctil" },
+          { "value": "stack", "label": "Apilar imágenes" }
+        ] }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Antes y después",
+      "category": "Imagen",
+      "blocks": [
+        { "type": "comparison" }
+      ]
+    }
+  ]
+}
+{% endschema %}
